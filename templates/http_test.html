@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}HTTP test — NEXUS{% endblock %}
+{% block page_title %}HTTP test{% endblock %}
+{% block page_subtitle %}Check HTTP/HTTPS status codes, TLS verification, response duration, redirects, and headers.{% endblock %}
+
+{% block content %}
+  <div id="http-notice" class="notice-bar" role="alert" hidden></div>
+
+  <form id="http-form" class="query-bar" novalidate>
+    <div class="field">
+      <label for="http-method" class="field-label">Method</label>
+      <select id="http-method" name="method" class="select input-mono">
+        <option value="GET" selected>GET</option>
+        <option value="HEAD">HEAD</option>
+      </select>
+    </div>
+
+    <div class="field field-grow">
+      <label for="http-url" class="field-label copy-inline">
+        <span>Target URL</span>
+        <button type="button" id="http-save-default" class="btn-copy">Save default</button>
+      </label>
+      <input
+        type="url"
+        id="http-url"
+        name="url"
+        class="input input-mono"
+        value="{{ default_http_url }}"
+        placeholder="https://example.com"
+        required
+        autocomplete="off"
+      >
+      <span class="field-hint">SSRF guard active: public <span class="mono">http/https</span> on standard ports only; loopback, link-local (<span class="mono">169.254.0.0/16</span>), and private IPs blocked.</span>
+    </div>
+
+    <button type="submit" id="http-submit-btn" class="btn btn-primary">Send HTTP check</button>
+
+    <div style="flex-basis: 100%; padding-top: 2px;">
+      <label class="checkbox-row" for="http-allow-insecure">
+        <input type="checkbox" id="http-allow-insecure" name="allow_insecure_tls">
+        <span>Allow insecure TLS (skip certificate verification for this check only)</span>
+      </label>
+    </div>
+  </form>
+
+  <div id="http-empty-state" class="empty-state">
+    <div class="empty-state-title">Enter a public HTTP or HTTPS URL</div>
+    <p>Requests verify TLS certificates, cap redirects at 5 hops, and limit response reads to 512 KB.</p>
+  </div>
+
+  <div id="http-results-wrap" hidden>
+    <div class="http-summary-strip">
+      <div>
+        <div class="telemetry-label">Status code</div>
+        <div>
+          <span id="http-status-code" class="metric-value">—</span>
+          <span id="http-status-reason" class="metric-unit">—</span>
+        </div>
+      </div>
+      <div>
+        <div class="telemetry-label">Total duration</div>
+        <div>
+          <span id="http-duration" class="metric-value">—</span><span class="metric-unit">ms</span>
+        </div>
+      </div>
+      <div>
+        <div class="telemetry-label">Bytes read</div>
+        <div id="http-bytes" class="mono">—</div>
+      </div>
+      <div>
+        <div class="telemetry-label">TLS verification</div>
+        <div id="http-tls" class="mono">—</div>
+      </div>
+    </div>
+
+    <div class="meta-line">
+      <span class="copy-inline">Final URL: <strong id="http-final-url">—</strong><span id="http-final-url-copy-slot"></span></span>
+      <span id="http-timing-note" class="text-secondary">—</span>
+    </div>
+
+    <section id="http-cert-section" style="margin-bottom: 22px; padding-bottom: 14px; border-bottom: 1px solid var(--border-subtle);" hidden>
+      <div class="section-bar" style="margin-bottom: 8px;">
+        <h2 class="subsection-heading">TLS certificate</h2>
+      </div>
+      <div id="http-cert-list" class="kv-list"></div>
+    </section>
+
+    <section class="http-split">
+      <div class="http-headers-pane">
+        <div class="section-bar">
+          <h2 class="subsection-heading">Response headers summary</h2>
+        </div>
+        <div id="http-headers-list" class="kv-list"></div>
+      </div>
+
+      <div class="http-redirects-pane">
+        <div class="section-bar">
+          <h2 class="subsection-heading">Redirect chain</h2>
+        </div>
+        <div id="http-redirects-list" class="kv-list"></div>
+      </div>
+    </section>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/diagnostics.js') }}" defer></script>
+{% endblock %}

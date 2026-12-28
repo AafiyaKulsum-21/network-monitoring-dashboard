@@ -1,0 +1,223 @@
+/* ==========================================================================
+   NEXUS — Responsive Breakpoints (Tablet + Mobile Drawer)
+   Zero horizontal page overflow at all viewport widths.
+   ========================================================================== */
+
+@media (max-width: 1120px) {
+  .telemetry-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .telemetry-cell:nth-child(3) {
+    border-right: 0;
+  }
+
+  .telemetry-cell:nth-child(4),
+  .telemetry-cell:nth-child(5) {
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .telemetry-cell:nth-child(4) {
+    padding-left: 0;
+  }
+
+  .route-split,
+  .http-split {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .route-visual,
+  .http-headers-pane {
+    padding-right: 0;
+    border-right: 0;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .route-table-pane,
+  .http-redirects-pane {
+    padding-left: 0;
+  }
+
+  .stat-strip-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .stat-strip-item:nth-child(3) {
+    border-right: 0;
+  }
+
+  .stat-strip-item:nth-child(4),
+  .stat-strip-item:nth-child(5) {
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .stat-strip-item:nth-child(4) {
+    padding-left: 0;
+  }
+
+  .identity-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .identity-cell:nth-child(2) {
+    border-right: 0;
+  }
+
+  .identity-cell:nth-child(3),
+  .identity-cell:nth-child(4) {
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .identity-cell:nth-child(3) {
+    padding-left: 0;
+  }
+}
+
+@media (max-width: 960px) {
+  :root {
+    --sidebar-width: 196px;
+  }
+
+  .page-header,
+  .page-content {
+    padding-left: 22px;
+    padding-right: 22px;
+  }
+
+  .workbench-split {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .workbench-controls {
+    padding-right: 0;
+    border-right: 0;
+    padding-bottom: 22px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .workbench-results {
+    padding-left: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .app-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .mobile-topbar {
+    display: flex;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 248px;
+    max-width: 82vw;
+    height: 100vh;
+    transform: translateX(-100%);
+    transition: transform var(--transition-base);
+    border-right: 1px solid var(--border-subtle);
+  }
+
+  body.nav-open .sidebar {
+    transform: translateX(0);
+  }
+
+  body.nav-open .sidebar-backdrop {
+    display: block;
+  }
+
+  .sidebar-close-btn {
+    display: inline-flex;
+  }
+
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 20px 16px 18px;
+  }
+
+  .page-content {
+    padding: 20px 16px 36px;
+  }
+
+  .telemetry-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .telemetry-cell {
+    padding: 14px 12px;
+    border-right: 1px solid var(--border-subtle);
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .telemetry-cell:nth-child(1),
+  .telemetry-cell:nth-child(2) {
+    border-top: 0;
+  }
+
+  .telemetry-cell:nth-child(odd) {
+    padding-left: 0;
+  }
+
+  .telemetry-cell:nth-child(even) {
+    border-right: 0;
+    padding-right: 0;
+  }
+
+  .telemetry-cell:last-child {
+    grid-column: 1 / -1;
+    border-right: 0;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .sequence-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .kv-row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .col-loss {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .telemetry-strip,
+  .stat-strip-row,
+  .identity-grid,
+  .sequence-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .telemetry-cell,
+  .stat-strip-item,
+  .identity-cell {
+    border-right: 0;
+    padding-left: 0;
+    padding-right: 0;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .telemetry-cell:first-child,
+  .stat-strip-item:first-child,
+  .identity-cell:first-child {
+    border-top: 0;
+  }
+
+  .telemetry-cell:last-child {
+    grid-column: auto;
+  }
+}

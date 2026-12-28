@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Network info — NEXUS{% endblock %}
+{% block page_title %}Network info{% endblock %}
+{% block page_subtitle %}Inspect local hostname, assigned addresses, and active network interfaces via psutil.{% endblock %}
+
+{% block header_actions %}
+  <button type="button" id="netinfo-refresh-btn" class="btn btn-secondary">Refresh interfaces</button>
+{% endblock %}
+
+{% block content %}
+  <div id="netinfo-notice" class="notice-bar" role="alert" hidden></div>
+
+  <section class="identity-grid" aria-label="Host identity">
+    <div class="identity-cell">
+      <div class="telemetry-label">Hostname</div>
+      <div id="net-hostname" class="mono">—</div>
+      <div id="net-fqdn" class="telemetry-sub">—</div>
+    </div>
+    <div class="identity-cell">
+      <div class="telemetry-label">Primary local IP</div>
+      <div class="copy-inline">
+        <div id="net-primary-ip" class="metric-value-sm mono">—</div>
+        <span id="net-primary-ip-copy-slot"></span>
+      </div>
+    </div>
+    <div class="identity-cell">
+      <div class="telemetry-label">Operating system</div>
+      <div id="net-os" class="mono">—</div>
+    </div>
+    <div class="identity-cell">
+      <div class="telemetry-label">Active interfaces</div>
+      <div id="net-active-count" class="metric-value-sm mono">—</div>
+    </div>
+  </section>
+
+  <section class="public-ip-bar">
+    <div>
+      <label class="checkbox-row">
+        <input type="checkbox" id="public-ip-toggle">
+        <span>Lookup public IP address (explicit outbound request)</span>
+      </label>
+      <p id="public-ip-meta" class="field-hint">No external lookup performed. Enable the toggle to query api.ipify.org.</p>
+    </div>
+    <div class="copy-inline">
+      <div id="public-ip-value" class="mono">Disabled</div>
+      <span id="public-ip-copy-slot"></span>
+    </div>
+  </section>
+
+  <div class="section-bar">
+    <h2 class="section-heading">Network interfaces</h2>
+    <span class="mono text-secondary">TX / RX byte counters since boot</span>
+  </div>
+
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Interface</th>
+          <th>State</th>
+          <th>IPv4</th>
+          <th>IPv6</th>
+          <th>MTU</th>
+          <th>Speed</th>
+          <th>Sent / Received</th>
+        </tr>
+      </thead>
+      <tbody id="iface-table-body"></tbody>
+    </table>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/diagnostics.js') }}" defer></script>
+{% endblock %}

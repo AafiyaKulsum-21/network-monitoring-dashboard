@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}NEXUS — Network Monitoring and Diagnostic Dashboard{% endblock %}</title>
+  <meta name="description" content="NEXUS network monitoring and diagnostic dashboard for connectivity, latency, packet loss, DNS, traceroute, HTTP checks, and local network inspection.">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <div class="mobile-topbar">
+    <a href="{{ url_for('page_dashboard') }}" class="brand-link" aria-label="NEXUS home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M2.5 12.5V3.5l11 9V3.5" />
+        </svg>
+      </span>
+      <span class="brand-wordmark">NEXUS</span>
+    </a>
+    <button type="button" id="mobile-menu-btn" class="mobile-menu-btn" aria-controls="sidebar" aria-expanded="false">
+      <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <path d="M2 4h12M2 8h12M2 12h12" />
+      </svg>
+      <span>Menu</span>
+    </button>
+  </div>
+
+  <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-brand">
+        <a href="{{ url_for('page_dashboard') }}" class="brand-link">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M2.5 12.5V3.5l11 9V3.5" />
+            </svg>
+          </span>
+          <span class="brand-wordmark">NEXUS</span>
+        </a>
+        <button type="button" id="sidebar-close-btn" class="sidebar-close-btn" aria-label="Close navigation menu">
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path d="M4 4l8 8M12 4l-8 8" />
+          </svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Diagnostic tools">
+        <div>
+          <div class="nav-group-label">Diagnostics</div>
+          <ul class="nav-list">
+            <li>
+              <a href="{{ url_for('page_dashboard') }}" class="nav-link{% if active_page == 'dashboard' %} is-active{% endif %}">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                  <rect x="2" y="2" width="5" height="5" />
+                  <rect x="9" y="2" width="5" height="3.5" />
+                  <rect x="9" y="7.5" width="5" height="6.5" />
+                  <rect x="2" y="9" width="5" height="5" />
+                </svg>
+                <span>Overview</span>
+              </a>
+            </li>
+            <li>
+              <a href="{{ url_for('page_ping_latency') }}" class="nav-link{% if active_page == 'ping_latency' %} is-active{% endif %}">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                  <path d="M1.5 9h3l2-5 3 8 2-3h3" />
+                </svg>
+                <span>Ping &amp; latency</span>
+              </a>
+            </li>
+            <li>
+              <a href="{{ url_for('page_dns') }}" class="nav-link{% if active_page == 'dns' %} is-active{% endif %}">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                  <circle cx="8" cy="8" r="6" />
+                  <path d="M2 8h12M8 2c2 2.2 2 9.8 0 12M8 2c-2 2.2-2 9.8 0 12" />
+                </svg>
+                <span>DNS lookup</span>
+              </a>
+            </li>
+            <li>
+              <a href="{{ url_for('page_traceroute') }}" class="nav-link{% if active_page == 'traceroute' %} is-active{% endif %}">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                  <circle cx="3" cy="4" r="1.5" />
+                  <circle cx="8" cy="8" r="1.5" />
+                  <circle cx="13" cy="12" r="1.5" />
+                  <path d="M4.2 5l2.6 2M9.2 9l2.6 2" />
+                </svg>
+                <span>Traceroute</span>
+              </a>
+            </li>
+            <li>
+              <a href="{{ url_for('page_http_test') }}" class="nav-link{% if active_page == 'http_test' %} is-active{% endif %}">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                  <path d="M3 3h10v10H3z" />
+                  <path d="M3 6.5h10M6 4.75h.01M8 4.75h.01" />
+                </svg>
+                <span>HTTP test</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="nav-group-label">System &amp; logs</div>
+          <ul class="nav-list">
+            <li>
+              <a href="{{ url_for('page_network_info') }}" class="nav-link{% if active_page == 'network_info' %} is-active{% endif %}">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                  <rect x="2" y="3" width="12" height="4" />
+                  <rect x="2" y="9" width="12" height="4" />
+                  <path d="M4.5 5h.01M4.5 11h.01" />
+                </svg>
+                <span>Network info</span>
+              </a>
+            </li>
+            <li>
+              <a href="{{ url_for('page_history_reports') }}" class="nav-link{% if active_page == 'history_reports' %} is-active{% endif %}">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                  <path d="M3 2.5h10v11H3z" />
+                  <path d="M5.5 6h5M5.5 8.5h5M5.5 11h3" />
+                </svg>
+                <span>History &amp; reports</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <span class="sidebar-meta">v{{ app_version }} · Local</span>
+        <a href="{{ url_for('page_network_info') }}" class="sidebar-meta-link">Interfaces</a>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="page-header">
+        <div class="page-header-meta">
+          <h1 class="page-title">{% block page_title %}NEXUS{% endblock %}</h1>
+          <p class="page-subtitle">{% block page_subtitle %}{% endblock %}</p>
+        </div>
+        <div class="page-header-actions">
+          {% block header_actions %}{% endblock %}
+        </div>
+      </header>
+
+      <main id="main-content" class="page-content">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/vendor/chart.umd.min.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/charts.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

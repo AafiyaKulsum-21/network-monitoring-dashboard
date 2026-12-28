@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}DNS lookup — NEXUS{% endblock %}
+{% block page_title %}DNS lookup{% endblock %}
+{% block page_subtitle %}Resolve domain records using dnspython with strict query timeouts.{% endblock %}
+
+{% block content %}
+  <div id="dns-notice" class="notice-bar" role="alert" hidden></div>
+
+  <form id="dns-form" class="query-bar" novalidate>
+    <div class="field field-grow">
+      <label for="dns-domain" class="field-label copy-inline">
+        <span>Domain name</span>
+        <button type="button" id="dns-save-default" class="btn-copy">Save default</button>
+      </label>
+      <input
+        type="text"
+        id="dns-domain"
+        name="domain"
+        class="input input-mono"
+        value="{{ default_dns_domain }}"
+        placeholder="example.com"
+        required
+        autocomplete="off"
+      >
+    </div>
+
+    <div class="field">
+      <span class="field-label">Record type</span>
+      <div class="segmented-group" role="group" aria-label="DNS record type">
+        {% for rtype in allowed_dns_types %}
+          <button
+            type="button"
+            class="segmented-btn{% if rtype == 'A' %} is-active{% endif %}"
+            data-dns-type="{{ rtype }}"
+            aria-pressed="{{ 'true' if rtype == 'A' else 'false' }}"
+          >{{ rtype }}</button>
+        {% endfor %}
+      </div>
+    </div>
+
+    <button type="submit" id="dns-submit-btn" class="btn btn-primary">Lookup records</button>
+  </form>
+
+  <div id="dns-meta-line" class="meta-line" hidden>
+    <span>Domain: <strong id="dns-meta-domain">—</strong></span>
+    <span>Type: <strong id="dns-meta-type">—</strong></span>
+    <span>Resolution time: <strong id="dns-meta-time">—</strong></span>
+    <span>Records: <strong id="dns-meta-count">—</strong></span>
+    <span>Resolvers: <strong id="dns-meta-ns">—</strong></span>
+  </div>
+
+  <div id="dns-empty-state" class="empty-state">
+    <div id="dns-empty-title" class="empty-state-title">Enter a domain to resolve</div>
+    <p>Query A, AAAA, MX, NS, TXT, or CNAME records directly from configured system resolvers.</p>
+  </div>
+
+  <div id="dns-table-wrap" class="table-wrap" hidden>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>TTL</th>
+          <th>Priority</th>
+          <th>Value</th>
+        </tr>
+      </thead>
+      <tbody id="dns-results-body"></tbody>
+    </table>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/diagnostics.js') }}" defer></script>
+{% endblock %}

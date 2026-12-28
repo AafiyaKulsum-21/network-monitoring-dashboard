@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}History &amp; reports — NEXUS{% endblock %}
+{% block page_title %}History &amp; reports{% endblock %}
+{% block page_subtitle %}Search, filter, sort, prune, and export stored SQLite diagnostic logs.{% endblock %}
+
+{% block content %}
+  <div id="history-notice" class="notice-bar" role="status" aria-live="polite" hidden></div>
+
+  <div class="filter-toolbar">
+    <div class="field field-search">
+      <label for="hist-search" class="field-label">Search destination or details</label>
+      <input type="search" id="hist-search" class="input" placeholder="Filter by host, URL, or error message">
+    </div>
+
+    <div class="field">
+      <label for="hist-type" class="field-label">Test type</label>
+      <select id="hist-type" class="select">
+        <option value="">All types</option>
+        <option value="connectivity">Connectivity</option>
+        <option value="latency">Latency</option>
+        <option value="packet_loss">Packet loss</option>
+        <option value="dns">DNS</option>
+        <option value="traceroute">Traceroute</option>
+        <option value="http">HTTP</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="hist-status" class="field-label">Status</label>
+      <select id="hist-status" class="select">
+        <option value="">All statuses</option>
+        <option value="success">Success</option>
+        <option value="warning">Warning</option>
+        <option value="error">Error</option>
+        <option value="unreachable">Unreachable</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="export-bar">
+    <label class="checkbox-row">
+      <input type="checkbox" id="export-exclude-sensitive">
+      <span>Exclude local IP and sensitive fields from CSV export</span>
+    </label>
+    <div class="pagination-actions">
+      <a id="export-csv-btn" href="{{ url_for('api_export_report') }}" class="btn btn-secondary btn-sm">Export CSV</a>
+      <button type="button" id="clear-history-btn" class="btn btn-danger btn-sm">Clear history</button>
+    </div>
+  </div>
+
+  <div id="clear-confirm-bar" class="confirm-bar" role="alertdialog" aria-labelledby="clear-confirm-msg" hidden>
+    <span id="clear-confirm-msg">Delete all stored diagnostic records from SQLite? This cannot be undone.</span>
+    <div class="pagination-actions">
+      <button type="button" id="confirm-clear-yes" class="btn btn-danger btn-sm">Delete all</button>
+      <button type="button" id="confirm-clear-cancel" class="btn btn-secondary btn-sm">Cancel</button>
+    </div>
+  </div>
+
+  <div id="history-empty" class="empty-state" hidden>
+    <div class="empty-state-title">No matching records</div>
+    <p>Run a diagnostic test or adjust your active filters.</p>
+  </div>
+
+  <div id="history-table-wrap" class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th class="sort-th" aria-sort="descending"><button type="button" data-sort-col="timestamp">Timestamp<span class="sort-indicator" aria-hidden="true"> ▼</span></button></th>
+          <th class="sort-th" aria-sort="none"><button type="button" data-sort-col="test_type">Type<span class="sort-indicator" aria-hidden="true"></span></button></th>
+          <th class="sort-th" aria-sort="none"><button type="button" data-sort-col="destination">Destination<span class="sort-indicator" aria-hidden="true"></span></button></th>
+          <th class="sort-th" aria-sort="none"><button type="button" data-sort-col="status">Status<span class="sort-indicator" aria-hidden="true"></span></button></th>
+          <th class="sort-th" aria-sort="none"><button type="button" data-sort-col="latency_ms">Latency<span class="sort-indicator" aria-hidden="true"></span></button></th>
+          <th class="sort-th col-loss" aria-sort="none"><button type="button" data-sort-col="packet_loss_pct">Loss<span class="sort-indicator" aria-hidden="true"></span></button></th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="history-body"></tbody>
+    </table>
+  </div>
+
+  <div class="pagination-bar">
+    <span id="hist-page-info">Page 1 of 1 · 0 records</span>
+    <div class="pagination-actions">
+      <button type="button" id="hist-prev-btn" class="btn btn-secondary btn-sm" disabled>Previous</button>
+      <button type="button" id="hist-next-btn" class="btn btn-secondary btn-sm" disabled>Next</button>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/diagnostics.js') }}" defer></script>
+{% endblock %}

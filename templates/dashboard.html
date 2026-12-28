@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}Network overview — NEXUS{% endblock %}
+{% block page_title %}Network overview{% endblock %}
+{% block page_subtitle %}Check connectivity and examine network performance.{% endblock %}
+
+{% block header_actions %}
+  <div class="status-inline" role="status" aria-live="polite">
+    <span id="derived-status-dot" class="status-dot status-dot-unknown"></span>
+    <span id="derived-status-text">Unknown</span>
+  </div>
+  <button type="button" id="run-full-btn" class="btn btn-primary">Run full diagnostic</button>
+{% endblock %}
+
+{% block content %}
+  <div id="dashboard-notice" class="notice-bar" role="alert" hidden></div>
+
+  <section id="sequence-band" class="sequence-band" aria-live="polite" hidden>
+    <div class="sequence-header">
+      <strong class="subsection-heading">Diagnostic sequence</strong>
+      <span id="sequence-status" class="mono">Waiting</span>
+    </div>
+    <div class="sequence-grid">
+      <div class="sequence-step">
+        <div class="sequence-step-name">Connectivity</div>
+        <div id="step-connectivity" class="sequence-step-val">Pending</div>
+      </div>
+      <div class="sequence-step">
+        <div class="sequence-step-name">Latency</div>
+        <div id="step-latency" class="sequence-step-val">Pending</div>
+      </div>
+      <div class="sequence-step">
+        <div class="sequence-step-name">DNS lookup</div>
+        <div id="step-dns" class="sequence-step-val">Pending</div>
+      </div>
+      <div class="sequence-step">
+        <div class="sequence-step-name">HTTP probe</div>
+        <div id="step-http" class="sequence-step-val">Pending</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="telemetry-strip" aria-label="Latest recorded measurements">
+    <div class="telemetry-cell">
+      <div class="telemetry-label">Latency</div>
+      <div>
+        <span id="metric-latency" class="metric-value">—</span><span class="metric-unit">ms</span>
+      </div>
+      <div id="metric-latency-sub" class="telemetry-sub">No measurement yet</div>
+    </div>
+    <div class="telemetry-cell">
+      <div class="telemetry-label">Packet loss</div>
+      <div>
+        <span id="metric-loss" class="metric-value">—</span><span class="metric-unit">%</span>
+      </div>
+      <div id="metric-loss-sub" class="telemetry-sub">No measurement yet</div>
+    </div>
+    <div class="telemetry-cell">
+      <div class="telemetry-label">DNS status</div>
+      <div>
+        <span id="metric-dns" class="metric-value-sm">—</span>
+      </div>
+      <div id="metric-dns-sub" class="telemetry-sub">No lookup yet</div>
+    </div>
+    <div class="telemetry-cell">
+      <div class="telemetry-label">HTTP response</div>
+      <div>
+        <span id="metric-http" class="metric-value">—</span><span class="metric-unit">ms</span>
+      </div>
+      <div id="metric-http-sub" class="telemetry-sub">No HTTP check yet</div>
+    </div>
+    <div class="telemetry-cell">
+      <div class="telemetry-label">Local IP</div>
+      <div>
+        <span id="metric-local-ip" class="metric-value-sm mono">—</span>
+      </div>
+      <div id="metric-local-ip-sub" class="telemetry-sub">0 stored tests</div>
+    </div>
+  </section>
+
+  <section class="overview-split">
+    <div class="overview-pane-left">
+      <div class="section-bar">
+        <h2 class="section-heading">Recorded performance</h2>
+        <div class="segmented-group" role="group" aria-label="Filter chart by diagnostic series">
+          <button type="button" class="segmented-btn is-active" data-chart-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="segmented-btn" data-chart-filter="icmp" aria-pressed="false">ICMP</button>
+          <button type="button" class="segmented-btn" data-chart-filter="dns" aria-pressed="false">DNS</button>
+          <button type="button" class="segmented-btn" data-chart-filter="http" aria-pressed="false">HTTP</button>
+        </div>
+      </div>
+
+      <div class="chart-surface">
+        <canvas id="overview-chart" aria-label="Line chart of stored latency, duration, and packet loss measurements"></canvas>
+        <div id="overview-chart-empty" class="empty-state empty-state-overlay">
+          <div class="empty-state-title">No stored measurements</div>
+          <p>Run a full diagnostic or any individual tool to plot real latency and loss data.</p>
+        </div>
+      </div>
+
+      <div class="chart-legend-row">
+        <span><span class="legend-swatch legend-swatch-primary"></span>Latency / duration (ms)</span>
+        <span><span class="legend-swatch legend-swatch-secondary"></span>Packet loss (%)</span>
+      </div>
+    </div>
+
+    <div class="overview-pane-right">
+      <div class="section-bar">
+        <h2 class="section-heading">Recent activity</h2>
+        <a href="{{ url_for('page_history_reports') }}" class="section-link">View all history</a>
+      </div>
+
+      <div id="recent-activity-empty" class="empty-state">
+        <div class="empty-state-title">No tests recorded</div>
+        <p>Completed connectivity, DNS, traceroute, and HTTP checks appear here.</p>
+      </div>
+
+      <div id="recent-activity-wrap" class="table-wrap" hidden>
+        <table class="data-table compact">
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Destination</th>
+              <th>Status</th>
+              <th>Result</th>
+              <th>Time</th>
+            </tr>
+          </thead>
+          <tbody id="recent-activity-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
+{% endblock %}

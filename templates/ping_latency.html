@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Ping &amp; latency — NEXUS{% endblock %}
+{% block page_title %}Ping &amp; latency{% endblock %}
+{% block page_subtitle %}Measure reachability, round-trip time statistics, and packet loss with bounded ICMP probes.{% endblock %}
+
+{% block content %}
+  <div id="ping-notice" class="notice-bar" role="alert" hidden></div>
+
+  <div class="workbench-split">
+    <form id="ping-workbench-form" class="workbench-controls" novalidate>
+      <h2 class="subsection-heading">Probe parameters</h2>
+
+      <div class="field">
+        <label for="ping-target" class="field-label copy-inline">
+          <span>Target host or IP</span>
+          <button type="button" id="ping-save-default" class="btn-copy">Save default</button>
+        </label>
+        <input
+          type="text"
+          id="ping-target"
+          name="target"
+          class="input input-mono"
+          value="{{ default_connectivity_target }}"
+          placeholder="8.8.8.8 or example.com"
+          required
+          autocomplete="off"
+        >
+        <span class="field-hint">Validated IPv4, IPv6, or RFC 1123 hostname.</span>
+      </div>
+
+      <div class="field">
+        <label for="ping-count" class="field-label">Probe count ({{ min_ping_count }}–{{ max_ping_count }})</label>
+        <input
+          type="number"
+          id="ping-count"
+          name="count"
+          class="input input-mono"
+          value="{{ default_ping_count }}"
+          min="{{ min_ping_count }}"
+          max="{{ max_ping_count }}"
+          step="1"
+          required
+        >
+        <span class="field-hint">Bounded to avoid excessive ICMP traffic.</span>
+      </div>
+
+      <div class="action-stack">
+        <button type="button" id="btn-run-latency" class="btn btn-primary">Measure latency</button>
+        <button type="button" id="btn-run-loss" class="btn btn-secondary">Run packet loss test</button>
+        <button type="button" id="btn-run-conn" class="btn btn-secondary">Quick connectivity check</button>
+      </div>
+
+      <div class="field-hint">
+        Uses native OS ping (<span class="mono">platform.system()</span>) via argument lists with no shell invocation.
+      </div>
+    </form>
+
+    <section class="workbench-results" aria-live="polite">
+      <div id="ping-empty-state" class="empty-state">
+        <div class="empty-state-title">Ready to probe</div>
+        <p>Select a target and run a latency, packet loss, or connectivity check to view real RTT statistics.</p>
+      </div>
+
+      <div id="ping-results-content" hidden>
+        <div class="section-bar">
+          <h2 class="section-heading">RTT statistics</h2>
+          <div id="ping-status-slot" class="mono text-secondary"></div>
+        </div>
+
+        <div class="stat-strip-row">
+          <div class="stat-strip-item">
+            <div class="label">Minimum</div>
+            <div id="stat-min" class="value">—</div>
+          </div>
+          <div class="stat-strip-item">
+            <div class="label">Average</div>
+            <div id="stat-avg" class="value">—</div>
+          </div>
+          <div class="stat-strip-item">
+            <div class="label">Maximum</div>
+            <div id="stat-max" class="value">—</div>
+          </div>
+          <div class="stat-strip-item">
+            <div class="label">Median</div>
+            <div id="stat-median" class="value">—</div>
+          </div>
+          <div class="stat-strip-item">
+            <div class="label">Std dev</div>
+            <div id="stat-stddev" class="value">—</div>
+          </div>
+        </div>
+
+        <div class="probe-summary-line">
+          <span>Sent: <strong id="probe-sent">—</strong></span>
+          <span>Received: <strong id="probe-received">—</strong></span>
+          <span>Lost: <strong id="probe-lost">—</strong></span>
+          <span>Loss: <strong id="probe-loss-pct">—</strong></span>
+          <span>State: <strong id="probe-severity">—</strong></span>
+        </div>
+
+        <div class="section-bar">
+          <h3 class="subsection-heading">RTT distribution per probe</h3>
+        </div>
+        <div class="chart-surface chart-surface-tall">
+          <canvas id="rtt-chart" aria-label="Bar chart of round-trip time per probe"></canvas>
+          <div id="rtt-chart-empty" class="empty-state empty-state-overlay">
+            <div class="empty-state-title">No RTT replies received</div>
+            <p>All probes timed out or no latency samples were parsed.</p>
+          </div>
+        </div>
+        <div class="chart-legend-row">
+          <span><span class="legend-swatch legend-swatch-primary"></span>Probe RTT (ms)</span>
+          <span><span class="legend-swatch legend-swatch-secondary"></span>Average RTT (ms)</span>
+        </div>
+
+        <details class="raw-details">
+          <summary>Command and raw output (<span id="ping-command-line" class="mono">—</span>)</summary>
+          <pre id="ping-raw-output" class="raw-pre"></pre>
+        </details>
+      </div>
+    </section>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/diagnostics.js') }}" defer></script>
+{% endblock %}

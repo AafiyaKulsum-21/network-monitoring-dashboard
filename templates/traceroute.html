@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Traceroute — NEXUS{% endblock %}
+{% block page_title %}Traceroute{% endblock %}
+{% block page_subtitle %}Inspect the hop-by-hop path to a destination without fabricating missing routers.{% endblock %}
+
+{% block content %}
+  <div id="trace-notice" class="notice-bar" role="alert" hidden></div>
+
+  <form id="traceroute-form" class="query-bar" novalidate>
+    <div class="field field-grow">
+      <label for="trace-target" class="field-label copy-inline">
+        <span>Destination host or IP</span>
+        <button type="button" id="trace-save-default" class="btn-copy">Save default</button>
+      </label>
+      <input
+        type="text"
+        id="trace-target"
+        name="target"
+        class="input input-mono"
+        value="{{ default_connectivity_target }}"
+        placeholder="8.8.8.8 or example.com"
+        required
+        autocomplete="off"
+      >
+    </div>
+
+    <div class="field">
+      <label for="trace-max-hops" class="field-label">Max hops ({{ min_max_hops }}–{{ max_max_hops }})</label>
+      <input
+        type="number"
+        id="trace-max-hops"
+        name="max_hops"
+        class="input input-mono"
+        value="{{ default_max_hops }}"
+        min="{{ min_max_hops }}"
+        max="{{ max_max_hops }}"
+        step="1"
+        required
+      >
+    </div>
+
+    <button type="submit" id="trace-submit-btn" class="btn btn-primary">Run traceroute</button>
+    <button type="button" id="trace-cancel-btn" class="btn btn-secondary" hidden>Cancel</button>
+  </form>
+
+  <div id="trace-meta-line" class="meta-line" hidden>
+    <span>Target: <strong id="trace-meta-target">—</strong></span>
+    <span>Responding hops: <strong id="trace-meta-hops">—</strong></span>
+    <span>Elapsed: <strong id="trace-meta-duration">—</strong></span>
+    <span>OS: <strong id="trace-meta-os">—</strong></span>
+  </div>
+
+  <div id="trace-empty-state" class="empty-state">
+    <div class="empty-state-title">No route trace run yet</div>
+    <p>Traceroute may take up to 45 seconds when intermediate routers drop ICMP or UDP probes.</p>
+  </div>
+
+  <section id="trace-results-split" class="route-split" hidden>
+    <div class="route-visual">
+      <div class="section-bar">
+        <h2 class="subsection-heading">Sequential path</h2>
+      </div>
+      <div id="hop-chain" class="hop-chain"></div>
+    </div>
+
+    <div class="route-table-pane">
+      <div class="section-bar">
+        <h2 class="subsection-heading">Hop table</h2>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Hop</th>
+              <th>IP / Hostname</th>
+              <th>Probe RTTs</th>
+              <th>Avg RTT</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="trace-results-body"></tbody>
+        </table>
+      </div>
+
+      <details class="raw-details">
+        <summary>Command and raw output (<span id="trace-command-line" class="mono">—</span>)</summary>
+        <pre id="trace-raw-output" class="raw-pre"></pre>
+      </details>
+    </div>
+  </section>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/diagnostics.js') }}" defer></script>
+{% endblock %}
